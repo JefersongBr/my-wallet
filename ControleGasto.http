@@ -1,0 +1,6 @@
+@ControleGasto_HostAddress = http://localhost:5244
+
+GET {{ControleGasto_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

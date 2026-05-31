@@ -24,7 +24,11 @@ namespace ControleGasto.Services
         }
 
         public async Task<Gasto> CriarAsync(Gasto gasto)
-        {
+        {          
+            gasto.Data = DateTime.Now;
+
+            gasto.Valor = Math.Round(gasto.Valor, 2);
+
             await _context.Gastos.AddAsync(gasto);
             await _context.SaveChangesAsync();
 
@@ -38,8 +42,9 @@ namespace ControleGasto.Services
             if (gasto is null)
                 return null;
 
-            gasto.Valor = gastoAtualizado.Valor;
+            gasto.Valor = Math.Round(gastoAtualizado.Valor, 2);
             gasto.Descricao = gastoAtualizado.Descricao;
+            gasto.Categoria = gastoAtualizado.Categoria;
 
             await _context.SaveChangesAsync();
 
@@ -59,7 +64,6 @@ namespace ControleGasto.Services
 
             return true;
         }
-        // daqui pra baixo é metodo de somar gasto
 
         public async Task<object> ObterResumoAsync()
         {
@@ -70,11 +74,38 @@ namespace ControleGasto.Services
 
             return new
             {
-                total,
+                total = Math.Round(total, 2),
                 quantidade,
-                media
+                media = Math.Round(media, 2)
             };
         }
 
+        public async Task<object> ObterResumoDoMesAsync()
+        {
+            var inicioMes = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+
+            var gastos = await _context.Gastos
+                .Where(g => g.Data >= inicioMes)
+                .ToListAsync();
+
+            return gastos
+                .GroupBy(g => g.Categoria ?? "Outros")
+                .ToDictionary(
+                    g => g.Key,
+                    g => Math.Round(g.Sum(x => x.Valor), 2)
+                );
+        }
+
+        public async Task<object> ObterResumoPorCategoriaAsync()
+        {
+            var gastos = await _context.Gastos.ToListAsync();
+
+            return gastos
+                .GroupBy(g => g.Categoria ?? "Outros")
+                .ToDictionary(
+                    g => g.Key,
+                    g => Math.Round(g.Sum(x => x.Valor), 2)
+                );
+        }
     }
 }

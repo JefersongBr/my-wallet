@@ -86,6 +86,17 @@ namespace ControleGasto.Controllers
             return Ok(resumo);
         }
 
+        [HttpGet("resumo/mes")]
+        public async Task<IActionResult> ResumoMes()
+            => Ok(await _gastoService.ObterResumoDoMesAsync());
+
+        [HttpGet("resumo/categorias")]
+        public async Task<IActionResult> ObterResumoPorCategoria()
+        {
+            var resultado = await _gastoService.ObterResumoPorCategoriaAsync();
+            return Ok(resultado);
+        }
+
         // aqui é a rota inteligente(futura IA)
 
         [HttpPost("mensagem")]
@@ -104,6 +115,8 @@ namespace ControleGasto.Controllers
 
             return Ok(gasto);
         }
+
+       
     }
     
 }

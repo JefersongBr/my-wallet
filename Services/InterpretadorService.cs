@@ -24,6 +24,7 @@ namespace ControleGasto.Services
                 .Replace("comprei", "")
                 .Replace("reais", "")
                 .Replace("real", "")
+                .Replace("emprestei", "")
                 .Replace(match.Value, "")
                 .Trim();
 
@@ -43,9 +44,8 @@ namespace ControleGasto.Services
                 return "Alimentação";
 
             if (texto.Contains("uber") ||
-                texto.Contains("gasolina") ||
                 texto.Contains("combustível") ||
-                texto.Contains("ônibus"))
+                texto.Contains("onibus"))
                 return "Transporte";
 
             if (texto.Contains("cinema") ||
@@ -55,7 +55,7 @@ namespace ControleGasto.Services
 
             if (texto.Contains("conta") ||
                 texto.Contains("luz") ||
-                texto.Contains("água") ||
+                texto.Contains("agua") ||
                 texto.Contains("internet"))
                 return "Contas";
 

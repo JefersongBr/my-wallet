@@ -16,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
                  GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<GastoService>();
+builder.Services.AddScoped<InterpretadorService>();
 
 var app = builder.Build();
 

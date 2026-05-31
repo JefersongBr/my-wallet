@@ -1,4 +1,5 @@
 ﻿using ControleGasto.Data;
+using ControleGasto.DTOs;
 using ControleGasto.Models;
 using ControleGasto.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +12,13 @@ namespace ControleGasto.Controllers
     [Route("api/[controller]")]
     public class GastosController : ControllerBase
     {
+        private readonly InterpretadorService _interpretador;
         private readonly GastoService _gastoService;
 
-        public GastosController(GastoService gastoService)
+        public GastosController(GastoService gastoService, InterpretadorService interpretador)
         {
             _gastoService = gastoService;
+            _interpretador = interpretador;
         }
 
         [HttpGet]
@@ -30,8 +33,9 @@ namespace ControleGasto.Controllers
             var gasto = await _gastoService.ObterPorIdAsync(id);
 
             if (gasto is null)
-                return NotFound();
-
+            {
+                return NotFound($"id = {id} não encontrado!");
+            }
             return Ok(gasto);
         }
 
@@ -39,6 +43,11 @@ namespace ControleGasto.Controllers
         public async Task<IActionResult> Criar(Gasto gasto)
         {
             var resultado = await _gastoService.CriarAsync(gasto);
+
+            if(resultado is null)
+            {
+                return BadRequest("Dados inválidos");
+            }
 
             return Ok(resultado);
             
@@ -50,7 +59,9 @@ namespace ControleGasto.Controllers
             var atualizado = await _gastoService.AtualizarAsync(id, gasto);
 
             if (atualizado is null)
-                return NotFound();
+            {
+                return NotFound($"id = {id} não encontrado!");
+            }
 
             return Ok(atualizado);
         }
@@ -61,9 +72,38 @@ namespace ControleGasto.Controllers
             var removido = await _gastoService.DeletarAsync(id);
 
             if (!removido)
-                return NotFound();
-
+            {
+                return NotFound($"id = {id} não encontrado!");
+            }
             return NoContent();
         }
+        // daqui pra baixo é rota de somar gasto
+
+        [HttpGet("resumo")]
+        public async Task<IActionResult> ObterResumo()
+        {
+            var resumo = await _gastoService.ObterResumoAsync();
+            return Ok(resumo);
+        }
+
+        // aqui é a rota inteligente(futura IA)
+
+        [HttpPost("mensagem")]
+        public async Task<IActionResult> Mensagem([FromBody] MensagemDto dto)
+        {
+            var interpretado = _interpretador.Interpretar(dto.Texto);
+
+            var gasto = new Gasto
+            {
+                Valor = interpretado.Valor,
+                Descricao = interpretado.Descricao,
+                Categoria = interpretado.Categoria
+            };
+
+            await _gastoService.CriarAsync(gasto);
+
+            return Ok(gasto);
+        }
     }
+    
 }

@@ -59,5 +59,22 @@ namespace ControleGasto.Services
 
             return true;
         }
+        // daqui pra baixo é metodo de somar gasto
+
+        public async Task<object> ObterResumoAsync()
+        {
+            var total = await _context.Gastos.SumAsync(x => x.Valor);
+            var quantidade = await _context.Gastos.CountAsync();
+
+            var media = quantidade == 0 ? 0 : total / quantidade;
+
+            return new
+            {
+                total,
+                quantidade,
+                media
+            };
+        }
+
     }
 }
